@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0b0d">
+<title>ARM CONTROL — Gesture Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#08090b;
+  --panel:#111318;
+  --panel-2:#171a20;
+  --panel-3:#1d2128;
+  --edge:#252a33;
+  --edge-hi:#39404d;
+  --text:#e9e7e2;
+  --dim:#7f858f;
+  --dimmer:#565c66;
+  --amber:#ffb02e;
+  --amber-deep:#c47a12;
+  --teal:#2fe3c4;
+  --teal-deep:#12907c;
+  --red:#ff4436;
+  --green:#57e08a;
+  --hair:1px solid var(--edge);
+  --ff-ui:'Chakra Petch','Trebuchet MS',sans-serif;
+  --ff-mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  background:var(--void);color:var(--text);font-family:var(--ff-ui);
+  font-size:15px;line-height:1.35;padding:18px 16px 40px;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255,176,46,.07) 0%, transparent 55%),
+    radial-gradient(100% 70% at 50% 110%, rgba(47,227,196,.05) 0%, transparent 60%),
+    linear-gradient(0deg, rgba(0,0,0,.65) 0%, transparent 40%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0px, rgba(255,255,255,.018) 1px, transparent 1px, transparent 3px);
+}
+body::after{
+  content:'';position:fixed;inset:-50%;pointer-events:none;z-index:0;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  animation:grain 6s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}
+  60%{transform:translate(-2%,-2%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}
+}
+.shell{position:relative;z-index:1;max-width:1280px;margin:0 auto}
+
+.masthead{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+  flex-wrap:wrap;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--edge);
+  animation:rise .6s cubic-bezier(.2,.8,.2,1) both;
+}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:clamp(1.35rem,4.2vw,2rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.brand h1 .slash{color:var(--amber);margin:0 .12em}
+.brand .mode{
+  font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--teal);border:1px solid var(--teal-deep);border-radius:2px;
+  padding:3px 9px;background:rgba(47,227,196,.07);white-space:nowrap;
+}
+.readouts{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);background:var(--panel);border:var(--hair);border-radius:2px;padding:6px 10px;
+}
+.chip b{color:var(--text);font-weight:500}
+.led{width:7px;height:7px;border-radius:50%;background:var(--dimmer);flex:none;transition:.25s}
+.led.ok{background:var(--green);box-shadow:0 0 9px var(--green)}
+.led.warn{background:var(--amber);box-shadow:0 0 9px var(--amber)}
+.led.bad{background:var(--red);box-shadow:0 0 9px var(--red);animation:blink .7s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+.rack{display:flex;flex-direction:column;gap:14px}
+
+.panel{
+  position:relative;background:linear-gradient(180deg,var(--panel-2) 0%,var(--panel) 100%);
+  border:var(--hair);border-radius:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055), inset 0 -1px 0 rgba(0,0,0,.5), 0 10px 26px rgba(0,0,0,.45);
+  animation:rise .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.panel::before,.panel::after{
+  content:'';position:absolute;width:9px;height:9px;border:1px solid var(--edge-hi);opacity:.55;pointer-events:none
+}
+.panel::before{top:6px;left:6px;border-right:0;border-bottom:0}
+.panel::after{bottom:6px;right:6px;border-left:0;border-top:0}
+.panel-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;border-bottom:var(--hair);background:rgba(0,0,0,.22);
+}
+.panel-hd h2{font-size:.72rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.panel-hd .cnt{font-family:var(--ff-mono);font-size:.62rem;color:var(--dimmer)}
+.panel-bd{padding:16px}
+
+.gbtn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gbtn{
+  position:relative;font-family:var(--ff-ui);font-size:.74rem;font-weight:600;letter-spacing:.06em;
+  color:var(--text);background:linear-gradient(180deg,var(--panel-3),var(--panel));
+  border:1px solid var(--edge-hi);border-radius:3px;padding:11px 12px;cursor:pointer;text-align:left;
+  transition:.12s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.4);
+  overflow:hidden;
+}
+.gbtn:hover{border-color:var(--teal-deep);color:var(--teal)}
+.gbtn:active{transform:translateY(1px)}
+.gbtn.playing{border-color:var(--amber);color:var(--amber);background:linear-gradient(180deg,#2a2210,#1d1a10)}
+.gbtn .bar{
+  position:absolute;left:0;bottom:0;top:0;background:rgba(255,176,46,.16);width:0%;transition:width .08s linear;
+}
+.gbtn span{position:relative}
+.gbtn .del{
+  position:absolute;top:3px;right:3px;width:16px;height:16px;line-height:14px;text-align:center;
+  border-radius:50%;background:rgba(255,68,54,.15);color:var(--red);font-size:.72rem;
+  border:1px solid rgba(255,68,54,.4);cursor:pointer;z-index:2;
+}
+.gbtn .del:hover{background:var(--red);color:#fff}
+
+#btn-rec.on{background:linear-gradient(180deg,var(--red),#8f1b12);color:#fff;border-color:var(--red)}
+
+/* ---------------- jog channel strips (compact, ported from the velocity console) ---------------- */
+.chan{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;border-bottom:var(--hair);padding-bottom:10px;margin-bottom:10px}
+.chan:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.chan-hd{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.chan-idx{
+  font-family:var(--ff-mono);font-size:.6rem;font-weight:600;letter-spacing:.1em;
+  color:var(--void);background:var(--dimmer);border-radius:2px;padding:2px 5px;flex:none;transition:.2s;
+}
+.chan.live .chan-idx{background:var(--amber);color:var(--void)}
+.chan.live.rev .chan-idx{background:var(--teal)}
+.chan-name{font-size:.82rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.chan-hd .sp{flex:1}
+.chan-tel{font-family:var(--ff-mono);font-size:.68rem;color:var(--dimmer);font-variant-numeric:tabular-nums}
+.chan.live .chan-tel{color:var(--amber)}
+.chan.live.rev .chan-tel{color:var(--teal)}
+
+.fader{position:relative;margin:6px 0;height:34px;cursor:ew-resize;touch-action:none;user-select:none;outline:none}
+.fader-track{
+  position:absolute;top:50%;left:0;right:0;height:18px;transform:translateY(-50%);
+  background:linear-gradient(180deg,#0a0c0f,#121519);border:1px solid var(--edge);border-radius:3px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.75);overflow:hidden;
+}
+.fader-fill{
+  position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(255,176,46,.16),rgba(255,176,46,.42));transition:transform .04s linear;
+}
+.fader-fill.left{left:0;transform-origin:right center;background:linear-gradient(270deg,rgba(47,227,196,.16),rgba(47,227,196,.42))}
+.fader-center{position:absolute;top:50%;left:50%;width:2px;height:26px;transform:translate(-50%,-50%);background:var(--edge-hi);border-radius:1px}
+.fader-knob{
+  position:absolute;top:50%;left:50%;width:22px;height:30px;transform:translate(-50%,-50%);transition:left .04s linear;
+  background:linear-gradient(180deg,#3a414d 0%,#242932 48%,#1b1f26 50%,#2c323c 100%);
+  border:1px solid #454d5b;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+}
+.fader-knob::after{content:'';width:1.5px;height:14px;border-radius:1px;background:var(--dimmer);box-shadow:-4px 0 0 var(--edge-hi),4px 0 0 var(--edge-hi);transition:.2s}
+.chan.live .fader-knob::after{background:var(--amber);box-shadow:-4px 0 0 var(--amber-deep),4px 0 0 var(--amber-deep)}
+.chan.live.rev .fader-knob::after{background:var(--teal);box-shadow:-4px 0 0 var(--teal-deep),4px 0 0 var(--teal-deep)}
+.fader.grab .fader-knob{border-color:var(--amber)}
+.fader.spring .fader-fill{transition:transform .3s cubic-bezier(.2,1.5,.4,1)}
+.fader.spring .fader-knob{transition:left .3s cubic-bezier(.2,1.5,.4,1)}
+.chan-foot{display:flex;justify-content:space-between;font-family:var(--ff-mono);font-size:.62rem;color:var(--dimmer)}
+.chan-foot b{color:var(--text);font-variant-numeric:tabular-nums}
+
+.hint{
+  margin-top:14px;padding-top:12px;border-top:var(--hair);
+  font-family:var(--ff-mono);font-size:.62rem;letter-spacing:.09em;
+  color:var(--dimmer);text-transform:uppercase;
+}
+.hint div{display:flex;align-items:center;gap:2px;margin-bottom:6px;flex-wrap:wrap}
+.hint div:last-child{margin-bottom:0}
+.hint kbd{
+  display:inline-block;min-width:20px;text-align:center;padding:1px 5px;margin:0 1px;
+  background:var(--panel-3);border:1px solid var(--edge-hi);border-bottom-width:2px;border-radius:3px;
+  color:var(--dim);font-family:var(--ff-mono);font-size:.62rem;
+}
+
+/* ---------------- buttons (sidebar) ---------------- */
+.btn{
+  font-family:var(--ff-ui);font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--text);background:linear-gradient(180deg,var(--panel-3),var(--panel));
+  border:1px solid var(--edge-hi);border-radius:3px;padding:8px 13px;cursor:pointer;
+  transition:.14s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.4);
+}
+.btn:hover{border-color:var(--amber-deep);color:var(--amber)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.btn.sm{padding:5px 10px;font-size:.64rem;letter-spacing:.13em}
+.btn.on{background:linear-gradient(180deg,var(--amber),var(--amber-deep));color:#171310;border-color:var(--amber)}
+.btn.wide{width:100%}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.estop{
+  position:relative;width:100%;padding:18px 14px;margin-top:2px;cursor:pointer;
+  font-family:var(--ff-ui);font-size:1rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:#fff;border:2px solid #8f1b12;border-radius:4px;
+  background:
+    repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 10px,transparent 10px 20px),
+    linear-gradient(180deg,#e0301f,#9d1b10);
+  box-shadow:0 5px 0 #6d1109,0 10px 22px rgba(224,48,31,.3),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:.1s;
+}
+.estop:hover{filter:brightness(1.1)}
+.estop:active{transform:translateY(4px);box-shadow:0 1px 0 #6d1109,0 4px 12px rgba(224,48,31,.3)}
+
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.field-hd{
+  display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;
+  font-family:var(--ff-mono);font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+}
+.field-hd b{font-size:.85rem;color:var(--amber);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{
+  height:5px;border-radius:2px;background:var(--panel-3);border:1px solid var(--edge);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.6);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:2px;
+  background:linear-gradient(180deg,#4a5261,#272c35);border:1px solid var(--edge-hi);
+  box-shadow:0 1px 4px rgba(0,0,0,.6);
+}
+input[type=range]::-moz-range-track{height:5px;border-radius:2px;background:var(--panel-3);border:1px solid var(--edge)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:2px;background:#3b424f;border:1px solid var(--edge-hi)}
+
+.tel-list{display:flex;flex-direction:column;gap:1px;background:var(--edge);border:var(--hair);border-radius:3px;overflow:hidden}
+.tel-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 11px;background:var(--panel);
+  font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.08em}
+.tel-row span{color:var(--dim);text-transform:uppercase;font-size:.63rem;letter-spacing:.15em}
+.tel-row b{font-weight:500;font-variant-numeric:tabular-nums}
+
+.playbar{height:5px;border-radius:2px;background:var(--panel-3);border:1px solid var(--edge);overflow:hidden;margin-top:8px}
+.playbar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--amber-deep),var(--amber));transition:width .1s linear}
+
+.console{
+  background:#06070a;border:var(--hair);border-radius:3px;padding:11px 12px;
+  font-family:var(--ff-mono);font-size:.68rem;line-height:1.6;height:172px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--edge-hi) transparent;
+}
+.console::-webkit-scrollbar{width:6px}
+.console::-webkit-scrollbar-thumb{background:var(--edge-hi);border-radius:3px}
+.cl{display:flex;gap:8px;color:var(--dim)}
+.cl .t{color:var(--dimmer);flex:none}
+.cl.ok .m{color:var(--green)}
+.cl.err .m{color:var(--red)}
+.cl.warn .m{color:var(--amber)}
+.cl .m{word-break:break-word}
+.cmd-row{display:flex;gap:7px;margin-top:9px}
+.cmd-row input[type=text]{
+  flex:1;min-width:0;background:#06070a;border:var(--hair);border-radius:3px;padding:8px 10px;
+  color:var(--text);font-family:var(--ff-mono);font-size:.72rem;outline:none;
+}
+.cmd-row input[type=text]:focus{border-color:var(--amber-deep)}
+
+.banner{
+  display:none;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;border-radius:3px;
+  border:1px solid var(--red);background:rgba(255,68,54,.1);color:#ffb3ad;
+  font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.08em;
+}
+.banner.show{display:flex}
+.banner b{color:var(--red);letter-spacing:.16em;text-transform:uppercase;flex:none}
+.banner .btn{margin-left:auto;flex:none}
+@media(max-width:520px){body{padding:14px 11px 34px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="masthead">
+    <div class="brand">
+      <h1>Arm<span class="slash">//</span>Control</h1>
+      <span class="mode">Gesture Mode · 3 Axis</span>
+    </div>
+    <div class="readouts">
+      <span class="chip"><i class="led" id="led-link"></i> Link <b id="txt-link">···</b></span>
+      <span class="chip"><i class="led" id="led-klip"></i> Klipper <b id="txt-klip">···</b></span>
+      <span class="chip"><i class="led" id="led-mot"></i> Motors <b id="txt-mot">OFF</b></span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <b>Fault</b><span id="banner-msg"></span>
+    <button class="btn sm" onclick="firmwareRestart()">Firmware Restart</button>
+  </div>
+
+  <div class="grid">
+    <div class="rack" id="rack"><!-- gesture category panels injected --></div>
+
+    <div class="rack">
+      <section class="panel">
+        <div class="panel-hd"><h2>Jog &amp; Record</h2><span class="chip" id="rec-chip" style="display:none"><i class="led bad"></i> <b id="rec-timer">0.0s</b></span></div>
+        <div class="panel-bd">
+          <div id="jog-rack"></div>
+          <div class="hint" style="margin-top:2px">
+            <div><kbd>A</kbd><kbd>D</kbd> &nbsp;base &nbsp;·&nbsp; <kbd>W</kbd><kbd>S</kbd> &nbsp;shoulder &nbsp;·&nbsp; <kbd>Left</kbd><kbd>Right</kbd> &nbsp;elbow</div>
+          </div>
+          <div class="btn-grid" style="margin-top:12px">
+            <button class="btn" id="btn-rec" onclick="toggleRecord()">● Start Recording</button>
+            <button class="btn" id="btn-rec-discard" onclick="recordDiscard()" disabled>Discard</button>
+          </div>
+          <div id="rec-save-form" style="display:none;margin-top:10px">
+            <input type="text" id="rec-name" placeholder="Gesture name…" autocomplete="off"
+                   style="width:100%;background:#06070a;border:var(--hair);border-radius:3px;padding:8px 10px;color:var(--text);font-family:var(--ff-mono);font-size:.72rem;outline:none;margin-bottom:8px">
+            <button class="btn wide" onclick="recordSave()">Save Gesture</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h2>Master</h2></div>
+        <div class="panel-bd">
+          <div class="field">
+            <div class="field-hd"><span>Amplitude Scale</span><b><span id="lbl-amp">50</span>%</b></div>
+            <input type="range" id="rng-amp" min="0" max="150" step="5" value="50">
+          </div>
+          <div class="field">
+            <div class="field-hd"><span>Speed Scale</span><b><span id="lbl-spd">100</span>%</b></div>
+            <input type="range" id="rng-spd" min="30" max="250" step="5" value="100">
+          </div>
+          <div class="field">
+            <div class="field-hd"><span>Acceleration</span><b><span id="lbl-accel">2000</span> mm/s²</b></div>
+            <input type="range" id="rng-accel" min="300" max="6000" step="100" value="2000">
+          </div>
+          <div class="btn-grid" style="margin-top:16px">
+            <button class="btn" id="btn-motors" onclick="toggleMotors()">Motors On</button>
+            <button class="btn" onclick="zeroAll()">Zero All</button>
+            <button class="btn wide" onclick="stopPlayback()" style="grid-column:1/-1">Stop / Cancel Gesture</button>
+          </div>
+          <button class="estop" onclick="emergencyStop()">⏻ Emergency Stop</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h2>Audio Output</h2></div>
+        <div class="panel-bd">
+          <button class="btn wide" id="btn-bt-scan" onclick="btScan()">Scan for Bluetooth Speakers</button>
+          <div id="bt-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+          <div class="cap-note" id="bt-note" style="font-family:var(--ff-mono);font-size:.62rem;color:var(--dimmer);margin-top:6px"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h2>Telemetry</h2></div>
+        <div class="panel-bd">
+          <div class="tel-list" id="tel-list"></div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-hd"><span>Now Playing</span><b id="txt-playing">—</b></div>
+            <div class="playbar"><div class="playbar-fill" id="playbar-fill"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><h2>Console</h2><button class="btn sm" onclick="clearConsole()">Clear</button></div>
+        <div class="panel-bd">
+          <div class="console" id="console"></div>
+          <div class="cmd-row">
+            <input type="text" id="gcode" placeholder="G-code…" autocomplete="off" spellcheck="false">
+            <button class="btn" onclick="sendGcode()">Send</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const JOINTS = [
+  {id:'joint1', name:'Base'},
+  {id:'joint2', name:'Shoulder'},
+  {id:'joint3', name:'Elbow'},
+];
+
+let motorsOn = false;
+let ampScale = 0.5, speedScale = 1.0, accel = 2000;
+let linkOk = false, lastFault = '';
+let currentPlaying = null;
+let gestureBtns = {};
+let fastPoll = null;
+
+/* ---------------------------------------------------------------- build */
+async function loadGestures() {
+  const r = await fetch('/api/gestures');
+  const d = await r.json();
+  const rack = document.getElementById('rack');
+  d.categories.forEach(cat => {
+    const items = d.gestures.filter(g => g.category === cat);
+    if (!items.length) return;
+    const sec = document.createElement('section');
+    sec.className = 'panel';
+    sec.innerHTML = `<div class="panel-hd"><h2>${cat}</h2><span class="cnt">${items.length}</span></div>
+      <div class="panel-bd"><div class="gbtn-grid" id="grid-${cssId(cat)}"></div></div>`;
+    rack.appendChild(sec);
+    const grid = sec.querySelector('.gbtn-grid');
+    items.forEach(g => {
+      const b = document.createElement('button');
+      b.className = 'gbtn';
+      b.title = g.desc || '';
+      b.innerHTML = `<div class="bar"></div><span>${g.name}</span><span class="del" title="Delete this gesture">×</span>`;
+      b.onclick = () => playGesture(g.name);
+      b.querySelector('.del').onclick = (e) => { e.stopPropagation(); deleteGesture(g.name); };
+      grid.appendChild(b);
+      gestureBtns[g.name] = b;
+    });
+  });
+}
+function cssId(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-'); }
+
+const telList = document.getElementById('tel-list');
+telList.innerHTML = `
+  <div class="tel-row"><span>Klipper</span><b id="t-state">—</b></div>
+  <div class="tel-row"><span>Motors</span><b id="t-motors">—</b></div>
+  ${JOINTS.map(j=>`<div class="tel-row"><span>${j.name}</span><b id="t-pos-${j.id}">0.00 mm</b></div>`).join('')}`;
+
+/* -------------------------------------------------------------- actions */
+async function post(url, body) {
+  try {
+    const r = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    const d = await r.json();
+    if (d.state) applyState(d.state);
+    if (!d.ok) log(d.error || 'command failed', 'err');
+    return d;
+  } catch (e) { log('request failed: ' + e.message, 'err'); setLink(false); return { ok: false }; }
+}
+
+async function playGesture(name) {
+  log('> ' + name);
+  const d = await post('/api/gesture/' + encodeURIComponent(name));
+  if (d.ok) startFastPoll();
+}
+async function stopPlayback() {
+  await post('/api/stop'); log('Playback stopped', 'warn');
+}
+async function toggleMotors() {
+  const d = await post('/api/motors', { on: !motorsOn });
+  if (d.ok) log('Motors ' + (motorsOn ? 'enabled' : 'disabled'), 'ok');
+}
+async function zeroAll() {
+  const d = await post('/api/zero');
+  if (d.ok) log('All positions zeroed', 'ok');
+}
+async function emergencyStop() {
+  log('*** EMERGENCY STOP (M112) ***', 'err');
+  await post('/api/estop');
+}
+async function firmwareRestart() {
+  log('FIRMWARE_RESTART …', 'warn');
+  await post('/api/restart');
+  setTimeout(poll, 2500);
+}
+async function sendGcode() {
+  const el = document.getElementById('gcode');
+  const cmd = el.value.trim(); if (!cmd) return;
+  log('> ' + cmd);
+  const d = await post('/api/gcode', { script: cmd });
+  if (d.ok) log('ok', 'ok');
+  el.value = '';
+}
+document.getElementById('gcode').addEventListener('keydown', e => { if (e.key === 'Enter') sendGcode(); });
+
+async function deleteGesture(name) {
+  if (!confirm(`Delete "${name}"? This can't be undone from the UI.`)) return;
+  const r = await fetch('/api/gesture/' + encodeURIComponent(name), { method: 'DELETE' });
+  const d = await r.json();
+  if (d.ok) { log('Deleted: ' + name, 'warn'); if (gestureBtns[name]) { gestureBtns[name].remove(); delete gestureBtns[name]; } }
+  else log('delete failed', 'err');
+}
+
+/* ------------------------------------------------------------------ jog */
+const JOG_JOINTS = [
+  { id:'joint1', name:'Base',     idx:'01', neg:'CCW',  pos:'CW'  },
+  { id:'joint2', name:'Shoulder', idx:'02', neg:'Down', pos:'Up'  },
+  { id:'joint3', name:'Elbow',    idx:'03', neg:'In',   pos:'Out' },
+];
+const jogVel = {};
+const jogFaders = {};
+const JOG_DEADZONE = 0.06;
+let jogSending = false, jogDirty = false, jogHbTimer = null;
+
+const jogRack = document.getElementById('jog-rack');
+JOG_JOINTS.forEach(j => {
+  jogVel[j.id] = 0;
+  const sec = document.createElement('div');
+  sec.className = 'chan';
+  sec.id = 'jchan-' + j.id;
+  sec.innerHTML = `
+    <div class="chan-hd">
+      <span class="chan-idx">${j.idx}</span>
+      <span class="chan-name">${j.name}</span>
+      <div class="sp"></div>
+      <span class="chan-tel"><span id="jspd-${j.id}">0.0</span> mm/s</span>
+    </div>
+    <div class="fader" id="jfad-${j.id}" tabindex="0">
+      <div class="fader-track">
+        <div class="fader-fill left" id="jfilL-${j.id}"></div>
+        <div class="fader-fill" id="jfilR-${j.id}"></div>
+      </div>
+      <div class="fader-center"></div>
+      <div class="fader-knob" id="jknb-${j.id}"></div>
+    </div>
+    <div class="chan-foot"><span>POS <b id="jpos-${j.id}">0.00</b> mm</span><span>${j.neg} / ${j.pos}</span></div>`;
+  jogRack.appendChild(sec);
+  jogFaders[j.id] = {
+    root: sec, fader: sec.querySelector('#jfad-' + j.id), knob: sec.querySelector('#jknb-' + j.id),
+    filL: sec.querySelector('#jfilL-' + j.id), filR: sec.querySelector('#jfilR-' + j.id),
+    spd: sec.querySelector('#jspd-' + j.id), pos: sec.querySelector('#jpos-' + j.id),
+  };
+  bindJogFader(j.id);
+});
+
+function bindJogFader(id) {
+  const f = jogFaders[id], el = f.fader;
+  let dragging = false;
+  const fromEvent = e => {
+    const r = el.getBoundingClientRect();
+    return Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+  };
+  el.addEventListener('pointerdown', e => {
+    dragging = true; el.setPointerCapture(e.pointerId);
+    el.classList.add('grab'); el.classList.remove('spring');
+    setJog(id, Math.max(-0.4, Math.min(0.4, fromEvent(e))));
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove', e => { if (dragging) { setJog(id, fromEvent(e)); e.preventDefault(); } });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false; el.classList.remove('grab');
+    el.classList.add('spring'); setJog(id, 0); setTimeout(() => el.classList.remove('spring'), 300);
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('lostpointercapture', end);
+}
+
+function setJog(id, v) {
+  v = Math.max(-1, Math.min(1, v));
+  if (Math.abs(v) < JOG_DEADZONE) v = 0;
+  jogVel[id] = v;
+  paintJog(id);
+  jogQueueSend();
+}
+function paintJog(id) {
+  const f = jogFaders[id], v = jogVel[id], a = Math.abs(v);
+  const half = f.knob.offsetWidth / 2;
+  f.knob.style.left = `calc(${50 + v * 50}% - ${v * half}px)`;
+  f.filR.style.transform = `scaleX(${v > 0 ? v : 0})`;
+  f.filL.style.transform = `scaleX(${v < 0 ? a : 0})`;
+  f.spd.textContent = (a * jogSpeedVal).toFixed(1);
+  f.root.classList.toggle('live', a > 0);
+  f.root.classList.toggle('rev', v < 0);
+}
+function jogAnyLive() { return JOG_JOINTS.some(j => jogVel[j.id] !== 0); }
+function jogQueueSend() {
+  jogDirty = true;
+  if (!jogSending) jogFlush();
+  if (jogAnyLive() && !jogHbTimer) jogHbTimer = setInterval(() => {
+    if (!jogAnyLive()) { clearInterval(jogHbTimer); jogHbTimer = null; return; }
+    jogFlush();
+  }, 100);
+}
+async function jogFlush() {
+  if (jogSending) return;
+  jogSending = true; jogDirty = false;
+  try {
+    const r = await fetch('/api/jog/vel', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vel: jogVel, jog_speed: jogSpeedVal })
+    });
+    applyState(await r.json()); setLink(true);
+  } catch (e) { setLink(false); }
+  finally { jogSending = false; if (jogDirty) setTimeout(jogFlush, 0); }
+}
+
+let jogSpeedVal = 30;
+const JOG_KEYMAP = {
+  a: ['joint1', -1], d: ['joint1', 1],
+  w: ['joint2', 1], s: ['joint2', -1],
+  arrowleft: ['joint3', -1], arrowright: ['joint3', 1],
+};
+const jogHeld = new Set();
+addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') return;
+  const k = ev.key.toLowerCase(), m = JOG_KEYMAP[k];
+  if (!m) return;
+  ev.preventDefault();
+  jogHeld.add(k); setJog(m[0], m[1] * (ev.shiftKey ? 1 : 0.6));
+});
+const JOG_OPPOSITE = { a:'d', d:'a', w:'s', s:'w', arrowleft:'arrowright', arrowright:'arrowleft' };
+addEventListener('keyup', ev => {
+  const k = ev.key.toLowerCase(), m = JOG_KEYMAP[k];
+  if (!m) return;
+  jogHeld.delete(k);
+  const o = JOG_OPPOSITE[k];
+  if (jogHeld.has(o)) setJog(JOG_KEYMAP[o][0], JOG_KEYMAP[o][1] * (ev.shiftKey ? 1 : 0.6));
+  else setJog(m[0], 0);
+});
+addEventListener('blur', () => { jogHeld.clear(); JOG_JOINTS.forEach(j => setJog(j.id, 0)); });
+
+/* --------------------------------------------------------------- record */
+let recording = false, recPollTimer = null;
+
+async function toggleRecord() {
+  if (!recording) {
+    await post('/api/record/start');
+    recording = true;
+    document.getElementById('btn-rec').textContent = '■ Stop Recording';
+    document.getElementById('btn-rec').classList.add('on');
+    document.getElementById('btn-rec-discard').disabled = false;
+    document.getElementById('rec-chip').style.display = 'inline-flex';
+    document.getElementById('rec-save-form').style.display = 'none';
+    log('Recording started — jog the arm to build a motion', 'warn');
+    recPollTimer = setInterval(async () => {
+      const s = await (await fetch('/api/state')).json();
+      document.getElementById('rec-timer').textContent = (s.record_elapsed || 0).toFixed(1) + 's / ' + (s.record_samples||0) + ' pts';
+    }, 150);
+  } else {
+    const d = await post('/api/record/stop');
+    recording = false;
+    clearInterval(recPollTimer); recPollTimer = null;
+    document.getElementById('btn-rec').textContent = '● Start Recording';
+    document.getElementById('btn-rec').classList.remove('on');
+    document.getElementById('rec-chip').style.display = 'none';
+    log(`Recording stopped — ${d.samples} sample(s) captured`, 'ok');
+    if (d.samples >= 2) {
+      document.getElementById('rec-save-form').style.display = 'block';
+      document.getElementById('rec-name').focus();
+    } else {
+      log('Not enough motion to save — try again and actually move something', 'warn');
+      document.getElementById('btn-rec-discard').disabled = true;
+    }
+  }
+}
+async function recordSave() {
+  const name = document.getElementById('rec-name').value.trim();
+  if (!name) { log('name it first', 'err'); return; }
+  const d = await post('/api/record/save', { name, category: 'Custom (Recorded)' });
+  if (d.ok) {
+    log(`Saved "${name}" (${d.detail.keyframes} keyframes)`, 'ok');
+    document.getElementById('rec-save-form').style.display = 'none';
+    document.getElementById('rec-name').value = '';
+    document.getElementById('btn-rec-discard').disabled = true;
+    document.getElementById('rack').innerHTML = '';
+    gestureBtns = {};
+    loadGestures();
+  } else log('save failed: ' + (d.error || ''), 'err');
+}
+async function recordDiscard() {
+  await post('/api/record/discard');
+  recording = false;
+  clearInterval(recPollTimer); recPollTimer = null;
+  document.getElementById('btn-rec').textContent = '● Start Recording';
+  document.getElementById('btn-rec').classList.remove('on');
+  document.getElementById('rec-chip').style.display = 'none';
+  document.getElementById('rec-save-form').style.display = 'none';
+  document.getElementById('btn-rec-discard').disabled = true;
+  log('Recording discarded', 'warn');
+}
+
+/* -------------------------------------------------------------- polling */
+async function poll() {
+  try { applyState(await (await fetch('/api/state')).json()); setLink(true); }
+  catch (e) { setLink(false); }
+}
+function startFastPoll() {
+  if (fastPoll) return;
+  fastPoll = setInterval(async () => {
+    await poll();
+    if (!currentPlaying && fastPoll) { clearInterval(fastPoll); fastPoll = null; }
+  }, 120);
+}
+setInterval(() => { if (!fastPoll) poll(); }, 1000);
+
+function applyState(s) {
+  if (!s) return;
+  JOINTS.forEach(j => {
+    const p = s.pos && s.pos[j.id];
+    const el = document.getElementById('t-pos-' + j.id);
+    if (el && typeof p === 'number') el.textContent = p.toFixed(2) + ' mm';
+    if (jogFaders[j.id] && typeof p === 'number') jogFaders[j.id].pos.textContent = p.toFixed(2);
+  });
+  if (typeof s.jog_speed === 'number') jogSpeedVal = s.jog_speed;
+
+  motorsOn = !!s.motors;
+  const bm = document.getElementById('btn-motors');
+  bm.textContent = motorsOn ? 'Motors Off' : 'Motors On';
+  bm.classList.toggle('on', motorsOn);
+  setLed('led-mot', motorsOn ? 'ok' : '', motorsOn ? 'ON' : 'OFF', 'txt-mot');
+
+  const st = (s.klipper || 'unknown').toLowerCase();
+  const good = st === 'ready';
+  setLed('led-klip', good ? 'ok' : (st === 'startup' ? 'warn' : 'bad'), st.toUpperCase(), 'txt-klip');
+  setText('t-state', st.toUpperCase());
+  setText('t-motors', motorsOn ? 'ENABLED' : 'DISABLED');
+
+  if (currentPlaying && currentPlaying !== s.playing && gestureBtns[currentPlaying]) {
+    gestureBtns[currentPlaying].classList.remove('playing');
+    gestureBtns[currentPlaying].querySelector('.bar').style.width = '0%';
+  }
+  currentPlaying = s.playing || null;
+  setText('txt-playing', currentPlaying || '—');
+  const pct = Math.round((s.progress || 0) * 100);
+  document.getElementById('playbar-fill').style.width = pct + '%';
+  if (currentPlaying && gestureBtns[currentPlaying]) {
+    gestureBtns[currentPlaying].classList.add('playing');
+    gestureBtns[currentPlaying].querySelector('.bar').style.width = pct + '%';
+  }
+
+  const fault = s.fault || (good ? '' : (s.klipper_message || ''));
+  const banner = document.getElementById('banner');
+  if (fault && fault !== lastFault) log(fault, 'err');
+  lastFault = fault;
+  if (fault) { document.getElementById('banner-msg').textContent = fault; banner.classList.add('show'); }
+  else banner.classList.remove('show');
+}
+
+function setText(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+function setLed(id, cls, txt, txtId) {
+  const e = document.getElementById(id); if (e) e.className = 'led ' + cls;
+  if (txtId) setText(txtId, txt);
+}
+function setLink(ok) {
+  if (ok === linkOk) return;
+  linkOk = ok;
+  setLed('led-link', ok ? 'ok' : 'bad', ok ? 'UP' : 'DOWN', 'txt-link');
+  log(ok ? 'Link established' : 'Link lost', ok ? 'ok' : 'err');
+}
+
+/* ----------------------------------------------------------- bluetooth */
+async function btScan() {
+  const btn = document.getElementById('btn-bt-scan');
+  const list = document.getElementById('bt-list');
+  const note = document.getElementById('bt-note');
+  btn.disabled = true; btn.textContent = 'Scanning… (8s)';
+  note.textContent = '';
+  list.innerHTML = '';
+  log('Bluetooth scan starting…');
+  try {
+    const r = await fetch('/api/bt/scan', { method: 'POST' });
+    const d = await r.json();
+    if (!d.ok) { log('scan failed: ' + d.error, 'err'); note.textContent = d.error || 'scan failed'; }
+    else if (!d.devices.length) { note.textContent = 'No devices found — make sure the speaker is in pairing mode and try again.'; }
+    else {
+      d.devices.forEach(dev => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;background:var(--panel-3);border:1px solid var(--edge);border-radius:3px';
+        row.innerHTML = `<span style="font-family:var(--ff-mono);font-size:.7rem">${dev.name || '(unknown)'}<br><span style="color:var(--dimmer);font-size:.62rem">${dev.mac}</span></span>
+          <button class="btn sm">Pair</button>`;
+        row.querySelector('button').onclick = () => btPair(dev.mac, dev.name, row);
+        list.appendChild(row);
+      });
+      log(`Found ${d.devices.length} device(s)`, 'ok');
+    }
+  } catch (e) { log('scan request failed: ' + e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'Scan for Bluetooth Speakers'; }
+}
+
+async function btPair(mac, name, row) {
+  log('Pairing ' + (name || mac) + ' …');
+  const btn = row.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Pairing…';
+  try {
+    const r = await fetch('/api/bt/pair', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mac })
+    });
+    const d = await r.json();
+    if (d.ok) { log('Paired: ' + (d.log || '').split('\n').pop(), 'ok'); btn.textContent = 'Connected'; btn.classList.add('on'); }
+    else { log('pair failed: ' + d.error, 'err'); btn.textContent = 'Retry'; btn.disabled = false; }
+  } catch (e) { log('pair request failed: ' + e.message, 'err'); btn.textContent = 'Retry'; btn.disabled = false; }
+}
+
+/* --------------------------------------------------------------- scale */
+const ra = document.getElementById('rng-amp'), rs = document.getElementById('rng-spd'),
+      rc = document.getElementById('rng-accel');
+function pushScale() {
+  document.getElementById('lbl-amp').textContent = ra.value;
+  document.getElementById('lbl-spd').textContent = rs.value;
+  document.getElementById('lbl-accel').textContent = rc.value;
+  ampScale = ra.value / 100; speedScale = rs.value / 100; accel = +rc.value;
+  post('/api/scale', { amp_scale: ampScale, speed_scale: speedScale, accel: accel });
+}
+ra.addEventListener('input', pushScale);
+rs.addEventListener('input', pushScale);
+rc.addEventListener('input', pushScale);
+
+/* -------------------------------------------------------------- console */
+function log(msg, kind) {
+  const c = document.getElementById('console');
+  const d = document.createElement('div');
+  d.className = 'cl ' + (kind || '');
+  const t = new Date().toTimeString().slice(0, 8);
+  d.innerHTML = `<span class="t">${t}</span><span class="m"></span>`;
+  d.querySelector('.m').textContent = msg;
+  c.appendChild(d);
+  while (c.children.length > 120) c.removeChild(c.firstChild);
+  c.scrollTop = c.scrollHeight;
+}
+function clearConsole() { document.getElementById('console').innerHTML = ''; }
+
+log('Console ready — 3 axes armed (base / shoulder / elbow), no gripper', 'ok');
+loadGestures().then(poll);
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.pt
+*.log
+stats.json
+arm_calibration.json
+user_gestures.json
+.DS_Store
+Thumbs.db

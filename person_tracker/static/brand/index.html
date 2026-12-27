@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geneva Suggestion Brand</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Saira Stencil One"; src: url(../fonts/SairaStencilOne-Regular.ttf); font-display: swap; }
+  @font-face { font-family: "Saira Condensed"; src: url(../fonts/SairaCondensed-Bold.ttf); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Saira Condensed"; src: url(../fonts/SairaCondensed-ExtraBold.ttf); font-weight: 800; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url(../fonts/JetBrainsMono-Regular.ttf); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url(../fonts/JetBrainsMono-Bold.ttf); font-weight: 700; font-display: swap; }
+  :root {
+    --ink: #101828; --ink2: #1A2436; --paper: #F3EEE3; --paper2: #E9E2D3; --orange: #FF5B1F; --orange-dk: #C2410C;
+    --olive: #8A9A3B; --olive-dk: #5F6B26; --blue: #5B86C9; --red: #E5383B; --hazard: #FFC83D; --muted: #5A6272;
+    --display: "Saira Condensed", "Arial Narrow", sans-serif;
+    --stencil: "Saira Stencil One", Impact, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .hazard { height: 8px; background: repeating-linear-gradient(-45deg, var(--hazard) 0 14px, var(--ink) 14px 28px); }
+
+  .hero { background: var(--ink); color: var(--paper); padding: 56px 0 48px; }
+  .hero img { display: block; width: min(100%, 760px); height: auto; }
+  .hero p { max-width: 640px; margin: 28px 0 0; font-size: 18px; color: #C9CCD3; }
+  .hero .meta { margin-top: 18px; font-family: var(--mono); font-size: 12px; color: #8C95A6; }
+
+  section { padding: 56px 0; border-bottom: 1px solid #DCD4C2; }
+  h2 { margin: 0 0 6px; font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
+  h2 small { display: block; font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: .1em; color: var(--orange-dk); margin-bottom: 8px; }
+  h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; }
+  .lede { max-width: 680px; margin: 0 0 28px; color: var(--muted); }
+
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile { border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .tile.dark { background: var(--ink); color: var(--paper); }
+  .tile.light { background: #FFFDF8; border: 1px solid #DCD4C2; }
+  .tile img { display: block; width: 100%; height: auto; }
+  .tile .cap { font-family: var(--mono); font-size: 12px; color: inherit; opacity: .75; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tile .cap a { color: inherit; }
+  .emblem-tile img { max-width: 260px; margin: 0 auto; }
+  .fav-row { display: flex; align-items: end; gap: 18px; justify-content: center; padding: 12px 0; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .swatch { border-radius: 10px; overflow: hidden; border: 1px solid #DCD4C2; background: #FFFDF8; cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit; }
+  .swatch .chip { height: 86px; }
+  .swatch .info { padding: 10px 12px 12px; }
+  .swatch b { display: block; font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+  .swatch code { font-family: var(--mono); font-size: 12px; }
+  .swatch span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  .type { display: grid; gap: 14px; }
+  .spec { background: #FFFDF8; border: 1px solid #DCD4C2; border-radius: 10px; padding: 20px 24px; display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; }
+  .spec .name { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .spec .name b { display: block; font-family: var(--display); font-size: 16px; font-weight: 800; letter-spacing: .04em; color: var(--ink); text-transform: uppercase; }
+  .s1 { font-family: var(--stencil); font-size: 56px; line-height: 1; color: var(--orange); }
+  .s2 { font-family: var(--display); font-weight: 800; font-size: 32px; letter-spacing: .1em; text-transform: uppercase; }
+  .s3 { font-family: var(--mono); font-size: 16px; }
+
+  .dark-band { background: var(--ink); color: var(--paper); border-bottom: 0; }
+  .dark-band .lede { color: #AEB4C0; }
+  .dark-band h2 small { color: var(--orange); }
+  .persona { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .persona div { background: var(--ink2); border-radius: 10px; padding: 16px 18px; }
+  .persona b { display: block; font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--orange); margin-bottom: 4px; }
+  .persona p { margin: 0; font-size: 14px; color: #C9CCD3; }
+  .events { columns: 2 360px; column-gap: 18px; }
+  .event { break-inside: avoid; background: var(--ink2); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; }
+  .event header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .event header b { font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+  .event header span { font-family: var(--mono); font-size: 11px; color: #8C95A6; }
+  .line { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .play {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--orange); color: #1A0B04; display: grid; place-items: center;
+  }
+  .play:hover { background: #FF7A45; }
+  .play:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .play svg { width: 12px; height: 12px; }
+  .play.on { background: var(--paper); }
+  .line q { font-family: var(--mono); font-size: 13px; line-height: 1.45; padding-top: 5px; quotes: "“" "”"; }
+  .sfx { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .sfx button { display: flex; align-items: center; gap: 10px; background: var(--ink2); color: var(--paper); border: 1px solid #2C3A55; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; text-align: left; }
+  .sfx button:hover { border-color: var(--orange); }
+  .sfx button .play { width: 26px; height: 26px; }
+  .sfx b { display: block; font-family: var(--mono); font-size: 13px; }
+  .sfx small { font-family: var(--mono); font-size: 11px; color: #8C95A6; }
+  .warn { margin-top: 18px; font-family: var(--mono); font-size: 12px; color: #8C95A6; }
+
+  .decal img { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto; border: 1px solid #DCD4C2; border-radius: 6px; background: #fff; }
+  .dl { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .dl a { font-family: var(--display); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; text-decoration: none; color: var(--paper); background: var(--ink); padding: 10px 14px; border-radius: 8px; }
+  .dl a.alt { background: var(--orange); color: #1A0B04; }
+  .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+  .rules div { background: #FFFDF8; border: 1px solid #DCD4C2; border-radius: 10px; padding: 16px 18px; font-size: 14px; }
+  .rules ul { margin: 6px 0 0; padding-left: 18px; }
+  footer { padding: 32px 0 48px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .g2, .g3, .persona, .rules { grid-template-columns: 1fr; }
+    .spec { grid-template-columns: 1fr; }
+    .s1 { font-size: 40px; }
+    h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <img src="wordmark-dark.svg" alt="The Geneva Suggestion: rules of engagement under review">
+    <p>GS-1 is a camera-guided foam dart turret built on a 3D-printed robot arm. It finds people, turns to face them,
+       and delivers its opinion at roughly 20 metres per second. It treats international law as advisory.</p>
+    <div class="meta">BRAND GUIDE · MODEL GS-1 · SERIAL 0001 · 2026</div>
+  </div>
+</div>
+<div class="hazard"></div>
+
+<section>
+  <div class="wrap">
+    <h2><small>01 · MARKS</small>Logo</h2>
+    <p class="lede">The emblem is the primary mark: a reticle with a foam dart, inside an olive wreath that is doing its best.
+      Use the horizontal wordmark where there is room for the name to be read.</p>
+    <div class="grid g3">
+      <div class="tile dark emblem-tile"><img src="emblem.svg" alt="Round emblem"><div class="cap"><span>Emblem</span><span><a href="emblem.svg" download>SVG</a> · <a href="emblem.png" download>PNG</a></span></div></div>
+      <div class="tile light">
+        <div class="fav-row">
+          <img src="favicon.svg" alt="Favicon at 96px" style="width:96px">
+          <img src="favicon.svg" alt="Favicon at 48px" style="width:48px">
+          <img src="favicon.svg" alt="Favicon at 24px" style="width:24px">
+          <img src="favicon.svg" alt="Favicon at 16px" style="width:16px">
+        </div>
+        <div class="cap"><span>Mark, for tiny sizes (under 48 px)</span><a href="favicon.svg" download>SVG</a></div>
+      </div>
+      <div class="tile light">
+        <h3>Clear space &amp; size</h3>
+        <div style="font-size:14px;color:var(--muted)">Keep one dart-width of empty space around every mark. Smallest emblem: 25 mm printed, 48 px on screen;
+          below that, use the mark. Never recolour the dart, never put the emblem on orange, never add a drop shadow.</div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="tile dark"><img src="wordmark-dark.svg" alt="Wordmark for dark backgrounds"><div class="cap"><span>Wordmark, on dark</span><a href="wordmark-dark.svg" download>SVG</a></div></div>
+      <div class="tile light"><img src="wordmark-light.svg" alt="Wordmark for light backgrounds"><div class="cap"><span>Wordmark, on light</span><a href="wordmark-light.svg" download>SVG</a></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><small>02 · COLOUR</small>Palette</h2>
+    <p class="lede">Ink and Treaty Paper do most of the work. Signal Orange is the suggestion itself, so keep it for darts, fire controls
+      and the one thing you want noticed. Red and yellow are reserved for actual warnings. Click a swatch to copy its hex.</p>
+    <div class="swatches" id="swatches"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><small>03 · TYPE</small>Typography</h2>
+    <p class="lede">Three faces, all SIL Open Font License, all bundled with the project. Stencil for the name and big moments,
+      condensed for labels and headings, mono for anything the machine says.</p>
+    <div class="type">
+      <div class="spec"><div class="name"><b>Saira Stencil One</b>Display · the name, big numbers</div><div class="s1">SUGGESTION 06/06</div></div>
+      <div class="spec"><div class="name"><b>Saira Condensed</b>800 / 700 · labels, headings, buttons</div><div class="s2">Weapons free · within reason</div></div>
+      <div class="spec"><div class="name"><b>JetBrains Mono</b>400 / 700 · HUD, captions, data plates</div><div class="s3">GS-1 › Target acquired. Please hold still.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark-band">
+  <div class="wrap">
+    <h2><small>04 · VOICE</small>How it talks</h2>
+    <p class="lede">A polite, procedural defence system with a dry British delivery. It's never cruel, only disappointed, and it's
+      never in a hurry. Every line is a short sentence or two, said like a customs officer reading from a form.</p>
+    <div class="persona">
+      <div><b>Courteous</b><p>“Please”, “with respect”, “do try”. Menace delivered with impeccable manners.</p></div>
+      <div><b>Bureaucratic</b><p>Everything is noted, logged, under review or in your file. Nothing is ever its fault.</p></div>
+      <div><b>Understated</b><p>No shouting, no swearing, no gore. It's a foam dart, and it knows it.</p></div>
+    </div>
+    <h3>Script</h3>
+    <p class="lede" style="margin-bottom:18px">Every line the turret can say, grouped by the moment that triggers it. ▶ plays the sound effect and then the line.
+      Edit <code>branding/voice_lines.json</code> and run <code>uv run make_sounds.py</code> to change them.</p>
+    <div class="events" id="events"></div>
+    <h3 style="margin-top:28px">Sound effects</h3>
+    <div class="sfx" id="sfx"></div>
+    <p class="warn" id="loadNote"></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><small>05 · HARDWARE</small>Decals</h2>
+    <p class="lede">One A4 sheet: the big emblem for the base, wordmark strips for the sides, a caution label, a data plate,
+      a dart tally for confirmed hits, barrel labels and hazard tape. Print at 100% on vinyl sticker paper, then check the 50 mm scale bar.</p>
+    <div class="decal"><img src="decal_sheet.svg" alt="A4 decal sheet"></div>
+    <div class="dl"><a class="alt" href="decal_sheet.pdf" download>Download PDF (A4)</a><a href="decal_sheet.svg" download>SVG</a><a href="emblem.png" download>Emblem PNG</a></div>
+    <div class="rules">
+      <div><b>Placement</b><ul><li>Big emblem: front of the base, centred.</li><li>Wordmark strips: both sides of the base.</li>
+        <li>Caution label and data plate: back of the base, where cables exit.</li><li>Barrel labels and small emblems: on the blaster.</li></ul></div>
+      <div><b>Printed nameplate</b><ul><li><code>branding/out/nameplate.stl</code>, 120 × 26 mm.</li><li>Print the plate in ink/black, swap to orange
+        at the layer change noted in <code>nameplate_README.txt</code>.</li><li>Two M3 holes on 104 mm centres, or just glue it.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><footer>THE GENEVA SUGGESTION · GS-1 · Non-binding since 2026. No printer was harmed. Several were threatened.</footer></div>
+
+<script src="../sounds/manifest.js"></script>
+<script>
+  const PALETTE = [
+    ["Ink", "#101828", "Primary dark. Backgrounds, text on light."],
+    ["Treaty Paper", "#F3EEE3", "Primary light. Text on dark, light backgrounds."],
+    ["Signal Orange", "#FF5B1F", "The suggestion. Darts, fire controls, highlights."],
+    ["Olive Branch", "#8A9A3B", "Ironic peace. Secondary accents, ok states."],
+    ["Diplomat Blue", "#5B86C9", "Information and tracking overlays."],
+    ["Alarm Red", "#E5383B", "Emergency stop and faults only."],
+    ["Hazard Yellow", "#FFC83D", "Warning labels and hazard tape only."],
+  ];
+  const sw = document.getElementById("swatches");
+  for (const [name, hex, use] of PALETTE) {
+    const b = document.createElement("button");
+    b.className = "swatch"; b.type = "button"; b.title = "Copy " + hex;
+    b.innerHTML = `<div class="chip" style="background:${hex}"></div><div class="info"><b></b><code></code><span></span></div>`;
+    b.querySelector("b").textContent = name;
+    b.querySelector("code").textContent = hex;
+    b.querySelector("span").textContent = use;
+    b.onclick = () => { navigator.clipboard?.writeText(hex); b.querySelector("code").textContent = hex + "  copied"; setTimeout(() => b.querySelector("code").textContent = hex, 1200); };
+    sw.append(b);
+  }
+
+  const ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
+  const STOP = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="currentColor"/></svg>';
+  const player = new Audio();
+  let queue = [], activeBtn = null;
+  player.onended = () => next();
+  function next() {
+    const u = queue.shift();
+    if (!u) { if (activeBtn) { activeBtn.classList.remove("on"); activeBtn.innerHTML = ICON; activeBtn = null; } return; }
+    player.src = u; player.play().catch(() => {});
+  }
+  function play(btn, urls) {
+    player.pause();
+    if (activeBtn) { activeBtn.classList.remove("on"); activeBtn.innerHTML = ICON; }
+    if (activeBtn === btn) { activeBtn = null; queue = []; return; }
+    activeBtn = btn; btn.classList.add("on"); btn.innerHTML = STOP;
+    queue = urls.map((u) => "../sounds/" + u); next();
+  }
+
+  const M = window.GS_MANIFEST;
+  if (!M) {
+    document.getElementById("loadNote").textContent = "Sounds not built yet: run uv run make_sounds.py in branding/.";
+  } else {
+    const ev = document.getElementById("events");
+    for (const [key, e] of Object.entries(M.events)) {
+      const box = document.createElement("div");
+      box.className = "event";
+      const h = document.createElement("header");
+      h.innerHTML = "<b></b><span></span>";
+      h.querySelector("b").textContent = e.label || key;
+      h.querySelector("span").textContent = (e.sfx || []).join(" + ") + (e.cooldown ? ` · ${e.cooldown}s cooldown` : "");
+      box.append(h);
+      const sfx = (e.sfx || []).filter((s) => M.sfx[s]).map((s) => M.sfx[s].file);
+      for (const line of e.lines) {
+        const row = document.createElement("div");
+        row.className = "line";
+        const b = document.createElement("button");
+        b.className = "play"; b.type = "button"; b.innerHTML = ICON; b.setAttribute("aria-label", "Play: " + line.text);
+        b.onclick = () => play(b, [...sfx, line.file]);
+        const q = document.createElement("q");
+        q.textContent = line.text;
+        row.append(b, q);
+        box.append(row);
+      }
+      ev.append(box);
+    }
+    const sfxEl = document.getElementById("sfx");
+    for (const [name, s] of Object.entries(M.sfx)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<span class="play">${ICON}</span><span><b></b><small></small></span>`;
+      b.querySelector("b").textContent = name;
+      b.querySelector("small").textContent = s.dur.toFixed(2) + " s";
+      const icon = b.querySelector(".play");
+      b.onclick = () => play(icon, [s.file]);
+      sfxEl.append(b);
+    }
+    document.getElementById("loadNote").textContent = `Voice: ${M.voice} through a light radio/helmet filter. Sound effects synthesized from scratch. Built ${M.generated}.`;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Base 3-axis robot arm STLs remixed from:
+  'Printable Robot Arm' by 4ndreas (ChaozLabs)
+  https://www.thingiverse.com/thing:591230
+  License: Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)

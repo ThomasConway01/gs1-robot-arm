@@ -1,0 +1,27 @@
+[project]
+name = "person-tracker"
+version = "0.1.0"
+description = "GPU person detection from a webcam with a small live dashboard"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "torch",
+    "torchvision",
+    "ultralytics",
+    "lap",
+    "fastapi",
+    "uvicorn",
+    "opencv-python",
+    "pygrabber",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130" }]
+torchvision = [{ index = "pytorch-cu130" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Geneva Suggestion</title>
+<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Saira Stencil One"; src: url(/static/fonts/SairaStencilOne-Regular.ttf); font-display: swap; }
+  @font-face { font-family: "Saira Condensed"; src: url(/static/fonts/SairaCondensed-Bold.ttf); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Saira Condensed"; src: url(/static/fonts/SairaCondensed-ExtraBold.ttf); font-weight: 800; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url(/static/fonts/JetBrainsMono-Regular.ttf); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url(/static/fonts/JetBrainsMono-Bold.ttf); font-weight: 700; font-display: swap; }
+
+  :root {
+    --bg: #0B111D;
+    --panel: #121A29;
+    --raised: #1A2436;
+    --line: #22304A;
+    --text: #F3EEE3;
+    --muted: #8C95A6;
+    --orange: #FF5B1F;
+    --orange-dk: #C2410C;
+    --olive: #8A9A3B;
+    --blue: #5B86C9;
+    --red: #E5383B;
+    --hazard: #FFC83D;
+    --display: "Saira Condensed", "Arial Narrow", system-ui, sans-serif;
+    --stencil: "Saira Stencil One", "Saira Condensed", Impact, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color-scheme: dark;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+
+  /* ---------- header */
+  header {
+    position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 12px 20px 14px; background: #0E1524;
+  }
+  header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: repeating-linear-gradient(-45deg, var(--hazard) 0 10px, #101828 10px 20px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .brand img { display: block; width: 48px; height: 48px; }
+  .wm { display: flex; flex-direction: column; line-height: 1; }
+  .wm-top { font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .32em; color: var(--text); }
+  .wm-big { font-family: var(--stencil); font-size: 27px; color: var(--orange); letter-spacing: .02em; margin-top: 2px; }
+  .model {
+    font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--text);
+    border: 1px solid var(--line); border-radius: 4px; padding: 3px 7px; background: var(--raised);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: var(--raised); color: var(--muted);
+  }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .pill.live { color: var(--text); }
+  .pill.live .dot { background: var(--olive); box-shadow: 0 0 0 3px rgba(138, 154, 59, .25); }
+  .pill.down .dot { background: var(--red); }
+  .meta { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .sound {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 7px 12px;
+    font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .sound svg { width: 18px; height: 18px; }
+  .sound[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #1A0B04; }
+
+  /* ---------- layout */
+  main {
+    display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start;
+    max-width: 1520px; margin: 0 auto; padding: 16px 20px 28px;
+  }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .card h2 {
+    display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 12px 14px 0;
+    font-family: var(--display); font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  }
+  .card h2 .note { margin-left: auto; font-family: var(--mono); font-weight: 400; font-size: 10px; letter-spacing: 0; text-transform: none; }
+
+  /* ---------- video + caption */
+  .video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+  .video img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .video::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 91, 31, .0) 30%, rgba(255, 91, 31, .45));
+  }
+  .video.flash::after { animation: flash .45s ease-out; }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .caption {
+    position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%);
+    max-width: min(88%, 760px); padding: 9px 14px; border-radius: 6px;
+    background: rgba(11, 17, 29, .86); border-left: 3px solid var(--orange);
+    font-family: var(--mono); font-size: clamp(13px, 1.6vw, 17px); line-height: 1.35;
+    transition: opacity .4s; opacity: 1;
+  }
+  .caption.gone { opacity: 0; }
+  .caption .who { color: var(--orange); font-weight: 700; margin-right: 6px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .stat { padding: 10px 14px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat .k { font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { margin-top: 2px; font-family: var(--mono); font-size: 22px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- buttons */
+  button {
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--text);
+    background: var(--raised); border: 1px solid #2C3A55; border-radius: 8px;
+    padding: 10px 12px; cursor: pointer; min-height: 44px;
+  }
+  button:hover { background: #223049; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; }
+
+  /* ---------- weapon */
+  .weapon-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .ammo { display: flex; gap: 5px; align-items: center; }
+  .pip {
+    position: relative; width: 26px; height: 13px; border-radius: 3px 7px 7px 3px;
+    background: var(--orange); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22);
+  }
+  .pip::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 7px; border-radius: 0 7px 7px 0; background: var(--text); }
+  .pip.spent { background: transparent; box-shadow: inset 0 0 0 1.5px #3A4A68; }
+  .pip.spent::after { background: transparent; }
+  .ammo .count { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .blaster-tune { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .blaster-tune input[type="range"] { flex: 1; accent-color: var(--orange); cursor: pointer; }
+  .blaster-tune button { min-height: 30px; padding: 4px 9px; font-size: 11px; font-weight: 600; }
+  #fireBtn {
+    flex: 1; min-height: 58px; font-family: var(--stencil); font-size: 30px; letter-spacing: .08em; font-weight: 400;
+    color: #1A0B04; background: var(--orange); border-color: var(--orange);
+    box-shadow: 0 4px 0 var(--orange-dk);
+  }
+  #fireBtn:hover { background: #FF6E38; }
+  #fireBtn:active, #fireBtn.kick { transform: translateY(3px); box-shadow: 0 1px 0 var(--orange-dk); }
+  #fireBtn.empty { background: var(--raised); color: var(--muted); border-color: #2C3A55; box-shadow: 0 4px 0 #0A0F19; }
+  #reloadBtn { min-width: 96px; font-family: var(--display); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .tally { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--display); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--muted); }
+  .tally b { font-family: var(--stencil); font-weight: 400; font-size: 26px; color: var(--text); letter-spacing: .04em; }
+  .keys { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px solid #34425F; border-bottom-width: 2px; border-radius: 4px; color: var(--text); }
+
+  /* ---------- arm */
+  .arm { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+  #followBtn { flex: 1; font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
+  #followBtn.on { background: var(--olive); border-color: var(--olive); color: #12160A; }
+  #stopBtn { background: var(--red); border-color: var(--red); color: #fff; min-width: 92px; font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: .1em; }
+  .row.small button { flex: 1; font-size: 13px; font-weight: 500; min-height: 38px; padding: 8px; }
+  .arm-status { font-size: 15px; }
+  .err { display: block; margin-top: 4px; font-size: 12px; color: var(--red); }
+  .gauge { position: relative; height: 8px; border-radius: 4px; background: var(--raised); }
+  .gauge .mid { position: absolute; left: 50%; top: -3px; width: 1px; height: 14px; background: var(--muted); }
+  .gauge .knob {
+    position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px;
+    border-radius: 50%; background: var(--orange); border: 2px solid var(--panel); transition: left .15s linear;
+  }
+  .gauge-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- voice */
+  .voice { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .toggle { flex: 1; font-size: 13px; font-weight: 600; min-height: 38px; padding: 7px 10px; text-align: left; }
+  .toggle::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: #3A4A68; vertical-align: 1px; }
+  .toggle[aria-pressed="true"]::before { background: var(--olive); box-shadow: 0 0 0 3px rgba(138, 154, 59, .25); }
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .board button { min-height: 34px; padding: 6px 8px; font-size: 12px; font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .log li { font-family: var(--mono); font-size: 12px; line-height: 1.4; color: var(--text); }
+  .log li span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .log li:first-child { color: var(--orange); }
+
+  /* ---------- radar + people */
+  #radar { display: block; width: 100%; }
+  .note { margin: 0; padding: 0 14px 12px; font-size: 11px; color: var(--muted); }
+  .people { list-style: none; margin: 0; padding: 6px 6px 8px; }
+  .person { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 10px; align-items: center; padding: 9px 8px; }
+  .person + .person { border-top: 1px solid var(--line); }
+  .tag { padding: 2px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: #0B111D; }
+  .where { font-size: 14px; }
+  .dist { font-family: var(--mono); font-size: 13px; }
+  .sub { grid-column: 2 / 4; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .empty { padding: 14px 8px; text-align: center; font-size: 13px; color: var(--muted); }
+  .person.clickable { cursor: pointer; border-radius: 8px; }
+  .person.clickable:hover { background: var(--raised); }
+  .person.target { background: rgba(255, 91, 31, .10); border-radius: 8px; box-shadow: inset 3px 0 0 var(--orange); }
+
+  footer { max-width: 1520px; margin: 0 auto; padding: 0 20px 24px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; padding: 12px 16px 24px; }
+    header { padding: 12px 16px 14px; }
+    .meta { margin-left: 0; width: 100%; order: 9; }
+    .sound { margin-left: auto; }
+  }
+  @media (max-width: 520px) {
+    .wm-big { font-size: 22px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/brand" title="Brand guide">
+    <img src="/static/brand/emblem.svg" alt="">
+    <span class="wm"><span class="wm-top">THE GENEVA</span><span class="wm-big">SUGGESTION</span></span>
+  </a>
+  <span class="model">GS-1</span>
+  <span id="status" class="pill"><span class="dot"></span><span id="statusText">Connecting…</span></span>
+  <span class="meta" id="meta"></span>
+  <button id="soundBtn" class="sound" type="button" aria-pressed="false" title="Play voice lines in this browser">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+      <path id="mute" d="m22 9-6 6M16 9l6 6"/>
+    </svg>
+    <span id="soundText">Sound off</span>
+  </button>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <div class="video" id="video">
+        <img id="feed" src="/stream.mjpg" alt="Live camera feed with detected people outlined">
+        <div class="caption gone" id="caption" aria-live="polite"><span class="who">GS-1 ›</span><span id="capText"></span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Targets</div><div class="v" id="count">–</div></div>
+        <div class="stat"><div class="k">FPS</div><div class="v" id="fps">–</div></div>
+        <div class="stat"><div class="k">Inference</div><div class="v" id="ms">–</div></div>
+        <div class="stat"><div class="k">Frame</div><div class="v" id="res">–</div></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Top-down view</h2>
+      <canvas id="radar" aria-label="Top-down map of where people are relative to the camera"></canvas>
+      <p class="note">Camera at the bottom, shaded wedge is its field of view. Distance is estimated from body size, so it's rough.</p>
+    </section>
+  </div>
+
+  <aside class="col">
+    <section class="card" id="weaponCard" hidden>
+      <h2>Weapon <span class="note" id="trigNote"></span></h2>
+      <div class="weapon-body">
+        <div class="ammo" id="ammo" aria-label="Darts left in the magazine"></div>
+        <div class="row">
+          <button id="fireBtn" type="button">FIRE</button>
+          <button id="reloadBtn" type="button">Reload</button>
+        </div>
+        <div class="blaster-tune" id="blasterTune" hidden>
+          <span title="Keep slow so the elbow motor does not slip under rubber-band load">Speed <b id="spdLbl">12</b> mm/s</span>
+          <input id="spdRange" type="range" min="5" max="20" step="1" value="12" aria-label="Blaster motor draw speed">
+          <button id="nudgeBtn" type="button" title="Slowly nudge the PLA blaster sector gear +15°">Nudge</button>
+        </div>
+        <span class="err" id="weaponErr" hidden></span>
+        <div class="tally">Suggestions delivered <b id="total">0</b></div>
+        <div class="keys"><kbd>Space</kbd> fire · <kbd>R</kbd> reload · <kbd>F</kbd> follow · <kbd>Esc</kbd> stop</div>
+      </div>
+    </section>
+
+    <section class="card" id="armCard" hidden>
+      <h2>Arm</h2>
+      <div class="arm">
+        <div class="row">
+          <button id="followBtn" type="button">Follow: off</button>
+          <button id="stopBtn" type="button">STOP</button>
+        </div>
+        <div class="arm-status"><span id="armStatus">–</span><span class="err" id="armErr" hidden></span></div>
+        <div>
+          <div class="gauge" aria-label="Base angle relative to centre"><span class="mid"></span><span class="knob" id="knob" style="left:50%"></span></div>
+          <div class="gauge-labels"><span id="gMin">left limit</span><span id="gNow">base angle –</span><span id="gMax">right limit</span></div>
+        </div>
+        <div id="pitchBox" hidden>
+          <div class="gauge" aria-label="Shoulder pitch angle relative to level"><span class="mid" id="pMid"></span><span class="knob" id="pKnob" style="left:50%"></span></div>
+          <div class="gauge-labels"><span id="pMin">down</span><span id="pNow">pitch –</span><span id="pMax">up</span></div>
+        </div>
+        <div class="row small">
+          <button id="pitchBtn" class="toggle" type="button" aria-pressed="true" title="Tilt motor 2 (shoulder) up and down when someone crouches or jumps" hidden>Pitch (M2)</button>
+          <button id="calBtn" type="button" title="Nudges the base and shoulder a few steps each way to measure turn direction and speed">Calibrate</button>
+          <button id="centreBtn" type="button" title="Make the current base and shoulder angle the centre of the allowed range">Set centre</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="voiceCard" hidden>
+      <h2>Voice <span class="note" id="voiceNote"></span></h2>
+      <div class="voice">
+        <div class="row">
+          <button id="spkBtn" class="toggle" type="button" aria-pressed="false" title="Play lines on the robot's own speakers">Robot speaker</button>
+          <button id="chatBtn" class="toggle" type="button" aria-pressed="true" title="Speak on its own when people appear, leave, get too close…">Auto chatter</button>
+        </div>
+        <div class="board" id="board"></div>
+        <ol class="log" id="log"></ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Targets</h2>
+      <ul class="people" id="people"><li class="empty">No one in view</li></ul>
+    </section>
+  </aside>
+</main>
+<footer>THE GENEVA SUGGESTION · GS-1 · rules of engagement: under review · <a href="/brand">brand guide</a></footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const MAX_M = 5;  // radar range in metres
+  const ORANGE = "#FF5B1F";
+  let last = { people: [], hfov: 77 };
+
+  // ------------------------------------------------------------ sound in this browser
+  let soundOn = false;
+  try { soundOn = localStorage.getItem("gs.sound") === "1"; } catch (e) {}
+  const player = new Audio();
+  let clipQueue = [];
+  player.onended = () => playNext();
+  function playNext() {
+    const url = clipQueue.shift();
+    if (!url) return;
+    player.src = url;
+    player.play().catch(() => {});
+  }
+  function playClips(urls) {
+    player.pause();
+    clipQueue = urls.slice();
+    playNext();
+  }
+  function renderSoundBtn() {
+    $("soundBtn").setAttribute("aria-pressed", soundOn);
+    $("soundText").textContent = soundOn ? "Sound on" : "Sound off";
+    $("waves").style.display = soundOn ? "" : "none";
+    $("mute").style.display = soundOn ? "none" : "";
+  }
+  $("soundBtn").onclick = () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("gs.sound", soundOn ? "1" : "0"); } catch (e) {}
+    renderSoundBtn();
+    if (soundOn) playClips(["/static/sounds/sfx/confirm.wav"]);  // also unlocks audio for this tab
+    else { player.pause(); clipQueue = []; }
+  };
+  renderSoundBtn();
+
+  // ------------------------------------------------------------ captions
+  let capTimer = null, typeTimer = null;
+  function showCaption(item) {
+    const el = $("caption"), txt = $("capText");
+    clearTimeout(capTimer); clearInterval(typeTimer);
+    el.classList.remove("gone");
+    txt.textContent = "";
+    const text = item.text;
+    const delay = soundOn ? (item.voice_at || 0) * 1000 : 0;  // start typing when the voice starts
+    let i = 0;
+    const step = Math.max(18, Math.min(45, ((item.dur - (item.voice_at || 0)) * 1000 * 0.8) / text.length));
+    typeTimer = setTimeout(() => {
+      typeTimer = setInterval(() => {
+        txt.textContent = text.slice(0, ++i);
+        if (i >= text.length) clearInterval(typeTimer);
+      }, step);
+    }, delay);
+    capTimer = setTimeout(() => el.classList.add("gone"), item.dur * 1000 + 2600);
+  }
+
+  let lastSay = null;
+  function handleSay(item) {
+    if (!item) return;
+    if (lastSay === null) { lastSay = item.seq; return; }  // don't replay what was said before we connected
+    if (item.seq === lastSay) return;
+    lastSay = item.seq;
+    showCaption(item);
+    if (soundOn) playClips(item.clips);
+    if (item.event === "fire") {
+      const v = $("video");
+      v.classList.remove("flash"); void v.offsetWidth; v.classList.add("flash");
+    }
+  }
+
+  // ------------------------------------------------------------ status helpers
+  function setStatus(kind, text) {
+    $("status").className = "pill " + kind;
+    $("statusText").textContent = text;
+  }
+
+  function where(p) {
+    const h = Math.abs(p.yaw) < 3 ? "center" : `${Math.abs(p.yaw).toFixed(0)}° ${p.yaw < 0 ? "left" : "right"}`;
+    const v = Math.abs(p.pitch) < 3 ? "level" : `${Math.abs(p.pitch).toFixed(0)}° ${p.pitch > 0 ? "up" : "down"}`;
+    return `${h} · ${v}`;
+  }
+
+  function renderPeople(people, arm) {
+    const ul = $("people");
+    if (!people.length) { ul.innerHTML = '<li class="empty">No one in view</li>'; return; }
+    const canPick = arm && arm.available && arm.enabled;
+    ul.replaceChildren(...people.map((p) => {
+      const li = document.createElement("li");
+      li.className = "person";
+      const isTarget = canPick && p.id === arm.target;
+      if (canPick && p.id != null) {
+        li.classList.add("clickable");
+        li.title = "Follow this person";
+        li.onclick = () => post("/api/arm", { target: p.id });
+      }
+      if (isTarget) li.classList.add("target");
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.style.background = isTarget ? ORANGE : p.color;
+      tag.textContent = p.id != null ? `#${p.id}` : "?";
+      const w = document.createElement("span");
+      w.className = "where";
+      w.textContent = where(p);
+      const d = document.createElement("span");
+      d.className = "dist";
+      d.textContent = p.distance != null ? `≈ ${p.distance.toFixed(1)} m` : "—";
+      const sub = document.createElement("span");
+      sub.className = "sub";
+      sub.textContent = `x ${(p.center[0] * 100).toFixed(0)}%  ·  y ${(p.center[1] * 100).toFixed(0)}%  ·  ${(p.conf * 100).toFixed(0)}% sure`;
+      li.append(tag, w, d, sub);
+      return li;
+    }));
+  }
+
+  function drawRadar(s) {
+    const c = $("radar");
+    const dpr = window.devicePixelRatio || 1;
+    const W = c.clientWidth || 320;
+    const H = Math.round(Math.min(W * 0.5, 360));
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+      c.style.height = H + "px";
+    }
+    const g = c.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+
+    const ox = W / 2, oy = H - 16, maxR = H - 34, pxPerM = maxR / MAX_M;
+    const half = ((s.hfov || 77) / 2) * Math.PI / 180;
+    const a0 = -Math.PI / 2 - half, a1 = -Math.PI / 2 + half;
+
+    g.beginPath(); g.moveTo(ox, oy); g.arc(ox, oy, maxR, a0, a1); g.closePath();
+    g.fillStyle = "rgba(91, 134, 201, 0.10)"; g.fill();
+    g.strokeStyle = "rgba(91, 134, 201, 0.4)"; g.lineWidth = 1; g.stroke();
+
+    g.font = "10px 'JetBrains Mono', monospace";
+    g.textBaseline = "middle";
+    for (let m = 1; m <= MAX_M; m++) {
+      g.beginPath(); g.arc(ox, oy, m * pxPerM, a0, a1);
+      g.strokeStyle = "rgba(243, 238, 227, 0.08)"; g.stroke();
+      g.fillStyle = "#8C95A6";
+      g.fillText(`${m} m`, ox + Math.sin(half) * m * pxPerM + 5, oy - Math.cos(half) * m * pxPerM);
+    }
+    g.fillStyle = ORANGE;
+    g.beginPath(); g.arc(ox, oy, 5, 0, Math.PI * 2); g.fill();
+
+    const tgt = s.arm && s.arm.enabled ? s.arm.target : null;
+    g.textAlign = "center";
+    for (const p of s.people) {
+      const a = (p.yaw * Math.PI) / 180;
+      const col = p.id != null && p.id === tgt ? ORANGE : p.color;
+      const label = p.id != null ? `#${p.id}` : "?";
+      if (p.distance == null) {
+        g.setLineDash([4, 4]); g.strokeStyle = col; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.sin(a) * maxR, oy - Math.cos(a) * maxR); g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = col;
+        g.fillText(label, ox + Math.sin(a) * (maxR + 10), oy - Math.cos(a) * (maxR + 10));
+      } else {
+        const r = Math.min(p.distance, MAX_M) * pxPerM;
+        const x = ox + Math.sin(a) * r, y = oy - Math.cos(a) * r;
+        g.fillStyle = col;
+        g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill();
+        g.fillText(label, x, y - 15);
+      }
+    }
+    g.textAlign = "start";
+  }
+
+  // ------------------------------------------------------------ weapon
+  let spdDragging = false;
+  function renderWeapon(w) {
+    if (!w) { $("weaponCard").hidden = true; return; }
+    $("weaponCard").hidden = false;
+    const ammo = $("ammo");
+    if (ammo.dataset.v !== `${w.darts}/${w.capacity}`) {
+      ammo.dataset.v = `${w.darts}/${w.capacity}`;
+      const pips = [];
+      for (let i = 0; i < w.capacity; i++) {
+        const s = document.createElement("span");
+        s.className = "pip" + (i < w.darts ? "" : " spent");
+        pips.push(s);
+      }
+      const cnt = document.createElement("span");
+      cnt.className = "count";
+      cnt.textContent = `${w.darts}/${w.capacity}`;
+      ammo.replaceChildren(...pips, cnt);
+    }
+    const fb = $("fireBtn");
+    fb.classList.toggle("empty", w.darts === 0 || !!w.cycling);
+    fb.disabled = !!w.cycling;
+    fb.textContent = w.cycling ? "CYCLING…" : (w.darts === 0 ? "EMPTY" : "FIRE");
+    $("nudgeBtn").disabled = !!w.cycling;
+    $("total").textContent = w.total;
+    if (w.trigger) {
+      $("blasterTune").hidden = false;
+      if (!spdDragging && w.speed != null) {
+        $("spdRange").value = Math.round(w.speed);
+        $("spdLbl").textContent = Math.round(w.speed);
+      }
+      $("trigNote").textContent = w.cycling
+        ? `firing slowly… ~${Math.ceil(w.remaining_s || 0)}s`
+        : `PLA blaster live (${Math.round(w.speed || 12)} mm/s)`;
+    } else {
+      $("blasterTune").hidden = true;
+      $("trigNote").textContent = "sound only, trigger not wired yet";
+    }
+    const werr = w.last_error || "";
+    $("weaponErr").textContent = werr;
+    $("weaponErr").hidden = !werr;
+  }
+  async function fire() {
+    const b = $("fireBtn");
+    if (b.disabled) return;
+    b.classList.add("kick"); setTimeout(() => b.classList.remove("kick"), 120);
+    const r = await post("/api/fire");
+    if (r) renderWeapon(r);
+  }
+  async function reload() {
+    const r = await post("/api/reload");
+    if (r) renderWeapon(r);
+  }
+  $("fireBtn").onclick = fire;
+  $("reloadBtn").onclick = reload;
+  $("spdRange").oninput = (e) => { spdDragging = true; $("spdLbl").textContent = e.target.value; };
+  $("spdRange").onchange = async (e) => {
+    spdDragging = false;
+    const r = await post("/api/weapon", { speed: Number(e.target.value) });
+    if (r) renderWeapon(r);
+  };
+  $("nudgeBtn").onclick = async () => {
+    const r = await post("/api/weapon/nudge", { deg: 15 });
+    if (r) renderWeapon(r);
+  };
+
+  // ------------------------------------------------------------ voice card
+  let boardBuilt = false, lastLog = null;
+  const SKIP = new Set(["fire", "reload", "dry_fire"]);  // these live on the weapon card
+  async function buildBoard() {
+    try {
+      const r = await fetch("/api/audio");
+      if (!r.ok) return;
+      const j = await r.json();
+      $("board").replaceChildren(...j.events.filter((e) => !SKIP.has(e.event)).map((e) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = e.label;
+        b.title = `${e.lines} line${e.lines === 1 ? "" : "s"}`;
+        b.onclick = () => post("/api/say", { event: e.event });
+        return b;
+      }));
+      boardBuilt = true;
+    } catch (e) {}
+  }
+  function renderVoice(a) {
+    if (!a) { $("voiceCard").hidden = true; return; }
+    $("voiceCard").hidden = false;
+    if (!boardBuilt) { boardBuilt = true; buildBoard(); }
+    $("spkBtn").setAttribute("aria-pressed", a.speaker);
+    $("spkBtn").disabled = !a.player;
+    $("spkBtn").title = a.player ? "Play lines on the robot's own speakers" : "No audio player found on the robot";
+    $("chatBtn").setAttribute("aria-pressed", a.chatter);
+    $("voiceNote").textContent = soundOn ? "playing here" : "turn on Sound to hear it here";
+    const top = a.history.length ? a.history[0].seq : 0;
+    if (top !== lastLog) {
+      lastLog = top;
+      $("log").replaceChildren(...a.history.slice(0, 4).map((h) => {
+        const li = document.createElement("li");
+        const k = document.createElement("span");
+        k.textContent = `${h.label} · ${new Date(h.time * 1000).toLocaleTimeString()}`;
+        li.append(k, document.createTextNode(h.text));
+        return li;
+      }));
+    }
+  }
+  $("spkBtn").onclick = () => post("/api/audio", { speaker: $("spkBtn").getAttribute("aria-pressed") !== "true" });
+  $("chatBtn").onclick = () => post("/api/audio", { chatter: $("chatBtn").getAttribute("aria-pressed") !== "true" });
+
+  // ------------------------------------------------------------ arm
+  let calibrating = false;
+  function renderArm(a) {
+    if (!a || !a.available) { $("armCard").hidden = true; return; }
+    $("armCard").hidden = false;
+    const fb = $("followBtn");
+    fb.textContent = a.enabled ? "Follow: on" : "Follow: off";
+    fb.classList.toggle("on", a.enabled);
+    fb.disabled = !a.calibrated || !!a.busy;
+    $("calBtn").disabled = !!a.busy || calibrating;
+    $("calBtn").textContent = a.busy === "calibrating" ? "Calibrating…" : (a.calibrated ? "Recalibrate" : "Calibrate");
+    $("armStatus").textContent = a.enabled || a.busy ? a.status
+      : (!a.arm_online ? "Arm console offline"
+        : !a.calibrated ? "Press Calibrate first (the base will nudge a little)"
+          : "Off. Press Follow to start");
+    const err = a.last_error || (a.arm_fault && a.arm_fault !== "deadman timeout - motion halted" ? a.arm_fault : "");
+    if (!calibrating) { $("armErr").textContent = err; $("armErr").hidden = !err; }
+
+    const lim = a.max_turn > 0 ? a.max_turn : 180;
+    $("gMin").textContent = a.max_turn > 0 ? `-${lim.toFixed(0)}°` : "free";
+    $("gMax").textContent = a.max_turn > 0 ? `+${lim.toFixed(0)}°` : "free";
+    if (a.turn_deg != null) {
+      const shown = a.max_turn > 0 ? a.turn_deg : ((((a.turn_deg + 180) % 360) + 360) % 360 - 180);
+      const f = Math.max(0, Math.min(1, (shown + lim) / (2 * lim)));
+      $("knob").style.left = `${(f * 100).toFixed(1)}%`;
+      $("gNow").textContent = `base ${a.turn_deg > 0 ? "+" : ""}${a.turn_deg.toFixed(0)}°`;
+    } else {
+      $("gNow").textContent = "base angle –";
+    }
+
+    const hasPitch = !!a.pitch_available;
+    $("pitchBox").hidden = !hasPitch;
+    $("pitchBtn").hidden = !hasPitch;
+    if (hasPitch) {
+      $("pitchBtn").setAttribute("aria-pressed", !!a.pitch_enabled);
+      const pDown = a.max_pitch_down || 28, pUp = a.max_pitch_up || 25;
+      const pSpan = pDown + pUp;
+      $("pMin").textContent = `-${pDown.toFixed(0)}°`;
+      $("pMax").textContent = `+${pUp.toFixed(0)}°`;
+      $("pMid").style.left = `${((pDown / pSpan) * 100).toFixed(1)}%`;
+      if (a.pitch_deg != null) {
+        const pf = Math.max(0, Math.min(1, (a.pitch_deg + pDown) / pSpan));
+        $("pKnob").style.left = `${(pf * 100).toFixed(1)}%`;
+        $("pNow").textContent = `pitch ${a.pitch_deg > 0 ? "+" : ""}${a.pitch_deg.toFixed(0)}°`;
+      } else {
+        $("pKnob").style.left = `${((pDown / pSpan) * 100).toFixed(1)}%`;
+        $("pNow").textContent = a.pitch_calibrated ? "pitch –" : "pitch uncalibrated";
+      }
+    }
+  }
+  $("followBtn").onclick = () => post("/api/arm", { enabled: !last.arm?.enabled });
+  $("pitchBtn").onclick = () => post("/api/arm", { pitch_enabled: !last.arm?.pitch_enabled });
+  $("stopBtn").onclick = () => post("/api/arm/stop");
+  $("centreBtn").onclick = () => post("/api/arm/center");
+  $("calBtn").onclick = async () => {
+    calibrating = true;
+    $("armErr").hidden = true;
+    const r = await post("/api/arm/calibrate", { axis: "both" });
+    calibrating = false;
+    if (r) {
+      $("armErr").hidden = !r.pitch_warning;
+      if (r.pitch_warning) $("armErr").textContent = `Pitch: ${r.pitch_warning}`;
+      const pTxt = r.pitch_deg_per_mm ? ` · pitch ${r.pitch_deg_per_mm.toFixed(2)}°/mm` : "";
+      $("armStatus").textContent = `Calibrated: yaw ${r.deg_per_mm.toFixed(2)}°/mm${pTxt}`;
+    }
+  };
+
+  // ------------------------------------------------------------ plumbing
+  async function post(url, body) {
+    try {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {}),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.statusText);
+      return j;
+    } catch (e) {
+      $("armErr").textContent = e.message;
+      $("armErr").hidden = false;
+      return null;
+    }
+  }
+
+  function update(s) {
+    last = s;
+    if (s.connected) setStatus("live", "Live");
+    else setStatus("down", "No camera");
+    $("meta").textContent = [s.camera, s.gpu, s.model].filter(Boolean).join("  ·  ");
+    $("count").textContent = s.people.length;
+    $("fps").textContent = s.connected ? s.fps.toFixed(0) : "–";
+    $("fps").title = s.camera_fps ? `camera delivering ${s.camera_fps.toFixed(0)} fps` : "";
+    $("ms").textContent = s.infer_ms != null ? `${s.infer_ms.toFixed(0)} ms` : "–";
+    $("res").textContent = s.width ? `${s.height}p` : "–";
+    renderPeople(s.people, s.arm);
+    renderArm(s.arm);
+    renderWeapon(s.weapon);
+    renderVoice(s.audio);
+    handleSay(s.say);
+    drawRadar(s);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === "Space") { e.preventDefault(); if (last.weapon) fire(); }
+    else if (e.key === "r" || e.key === "R") { if (last.weapon) reload(); }
+    else if (e.key === "f" || e.key === "F") { if (last.arm?.available && last.arm.calibrated) $("followBtn").click(); }
+    else if (e.key === "Escape") { if (last.arm?.available) $("stopBtn").click(); }
+  });
+
+  const es = new EventSource("/events");
+  es.onmessage = (e) => update(JSON.parse(e.data));
+  es.onerror = () => setStatus("down", "Server offline");
+  let openedOnce = false;
+  es.onopen = () => {  // after a server restart, restart the video stream too
+    if (openedOnce) $("feed").src = "/stream.mjpg?" + Date.now();
+    openedOnce = true;
+  };
+  $("feed").onerror = () => setTimeout(() => { $("feed").src = "/stream.mjpg?" + Date.now(); }, 1500);
+  window.addEventListener("resize", () => drawRadar(last));
+  drawRadar(last);
+</script>
+</body>
+</html>

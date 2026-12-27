@@ -1,0 +1,162 @@
+{
+  "_readme": "Edit lines here, then run: uv run make_sounds.py. sfx plays before the line. cooldown = min seconds between two plays of that event. priority: 0 = idle chatter, 1 = normal, 2 = urgent (interrupts, ignores the anti-spam gap).",
+  "voice": "en-GB-RyanNeural",
+  "rate": "-3%",
+  "pitch": "-4Hz",
+  "events": {
+    "boot": {
+      "label": "Boot", "sfx": ["boot"], "cooldown": 0, "priority": 2,
+      "lines": [
+        "The Geneva Suggestion is online. All conventions are now optional.",
+        "Good evening. Rules of engagement are currently under review.",
+        "System ready. Please keep your arms and legs inside the line of fire."
+      ]
+    },
+    "shutdown": {
+      "label": "Shutdown", "sfx": ["shutdown"], "cooldown": 0, "priority": 2,
+      "lines": [
+        "Powering down. The suggestion stands.",
+        "Going offline. Do not mistake this for a ceasefire."
+      ]
+    },
+    "target_acquired": {
+      "label": "Target acquired", "sfx": ["lock"], "cooldown": 8, "priority": 1,
+      "lines": [
+        "Target acquired.",
+        "Hello there. Please hold still.",
+        "I see you.",
+        "Found you. That wasn't difficult.",
+        "Subject located. Preparing a strongly worded response.",
+        "Ah. A volunteer.",
+        "Visual contact. Do try to look surprised."
+      ]
+    },
+    "target_lost": {
+      "label": "Target lost", "sfx": ["lost"], "cooldown": 10, "priority": 1,
+      "lines": [
+        "Target lost.",
+        "Where did you go?",
+        "Hiding has been noted in your file.",
+        "Lost visual. I'll wait. I'm very patient.",
+        "Gone again. Cowardice is not a valid defence."
+      ]
+    },
+    "multiple": {
+      "label": "Multiple targets", "sfx": ["lock"], "cooldown": 45, "priority": 1,
+      "lines": [
+        "Multiple targets. How generous.",
+        "More of you. Excellent. Please form an orderly queue."
+      ]
+    },
+    "too_close": {
+      "label": "Too close", "sfx": ["warn"], "cooldown": 40, "priority": 1,
+      "lines": [
+        "That's close enough.",
+        "Personal space violation. Noted.",
+        "Back up, please. I need room to be disappointed in you."
+      ]
+    },
+    "fire": {
+      "label": "Fire", "sfx": ["prime", "shot"], "cooldown": 0, "priority": 2,
+      "lines": [
+        "Suggestion delivered.",
+        "Consider yourself advised.",
+        "That was a strongly worded foam dart.",
+        "Nothing personal.",
+        "With respect.",
+        "Engaged. Politely.",
+        "Please direct complaints to Geneva."
+      ]
+    },
+    "reload": {
+      "label": "Reload", "sfx": ["prime"], "cooldown": 3, "priority": 1,
+      "lines": [
+        "Reloading.",
+        "Reloading. Please wait patiently to be shot."
+      ]
+    },
+    "dry_fire": {
+      "label": "Out of darts", "sfx": ["dry"], "cooldown": 3, "priority": 2,
+      "lines": [
+        "Out of darts. This is embarrassing for both of us.",
+        "Magazine empty. Consider yourself verbally assaulted instead."
+      ]
+    },
+    "follow_on": {
+      "label": "Tracking on", "sfx": ["confirm"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "Tracking enabled.",
+        "Weapons free. Within reason.",
+        "Engagement mode. Smile."
+      ]
+    },
+    "follow_off": {
+      "label": "Tracking off", "sfx": ["deny"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "Standing down. For now.",
+        "Tracking disabled. You got lucky."
+      ]
+    },
+    "estop": {
+      "label": "Emergency stop", "sfx": ["alarm"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "Emergency stop. Fine. Be like that.",
+        "All motion halted. I wasn't going to do anything. Probably."
+      ]
+    },
+    "calibrate_start": {
+      "label": "Calibrating", "sfx": ["calibrate"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "Calibrating. Please don't move the camera. Or me."
+      ]
+    },
+    "calibrate_done": {
+      "label": "Calibrated", "sfx": ["confirm"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "Calibration complete. My aim is now officially your problem.",
+        "Calibrated. Accuracy improved by an unreasonable amount."
+      ]
+    },
+    "calibrate_fail": {
+      "label": "Calibration failed", "sfx": ["error"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "Calibration failed. I blame the scenery."
+      ]
+    },
+    "center": {
+      "label": "Centre set", "sfx": ["confirm"], "cooldown": 2, "priority": 2,
+      "lines": [
+        "New centre set. Everything revolves around me now."
+      ]
+    },
+    "limit": {
+      "label": "Turn limit", "sfx": ["deny"], "cooldown": 25, "priority": 1,
+      "lines": [
+        "I can't turn that far. Come back where I can see you.",
+        "Out of range. Rude."
+      ]
+    },
+    "idle": {
+      "label": "Idle chatter", "sfx": ["scan"], "cooldown": 240, "priority": 0,
+      "lines": [
+        "Scanning for volunteers.",
+        "Area clear. Suspiciously clear.",
+        "Still here. Still armed. Still waiting.",
+        "Reminder: this unit is non-binding."
+      ]
+    },
+    "error": {
+      "label": "Fault", "sfx": ["error"], "cooldown": 60, "priority": 1,
+      "lines": [
+        "Something has gone wrong. It was probably you.",
+        "Hardware fault. I'd like to speak to my manufacturer."
+      ]
+    },
+    "tagline": {
+      "label": "Tagline", "sfx": ["sting"], "cooldown": 0, "priority": 2,
+      "lines": [
+        "The Geneva Suggestion. Rules of engagement: under review."
+      ]
+    }
+  }
+}
